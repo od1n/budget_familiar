@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'batch_receipts_page.dart';
+import 'bank_statement_page.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -113,6 +114,11 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
             icon: const Icon(Icons.receipt_long),
             tooltip: S.of(context).batchReceiptsTooltip,
             onPressed: () => launchBatchReceipts(context, ref),
+          ),
+          IconButton(
+            icon: const Icon(Icons.account_balance_outlined),
+            tooltip: S.of(context).stmtTooltip,
+            onPressed: () => launchBankStatement(context, ref),
           ),
           IconButton(
             icon: const Icon(Icons.repeat),

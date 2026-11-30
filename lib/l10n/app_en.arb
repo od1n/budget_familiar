@@ -581,5 +581,67 @@
   "primaryCurrencyTitle": "Primary currency",
   "primaryCurrencySubtitle": "The currency you view and record in by default",
   "sumInvestments": "savings",
-  "sysCatInvestment": "Savings"
+  "sysCatInvestment": "Savings",
+  "stmtTooltip": "Reconcile bank statement",
+  "stmtReviewTitle": "Reconcile movements",
+  "stmtProcessing": "Reading the bank statement…",
+  "stmtNoMovements": "No movements found in the file.",
+  "stmtConfirmTitle": "Read bank statement",
+  "stmtConfirmBody": "This will use 1 of your {limit} reads this month ({used} used). Continue?",
+  "@stmtConfirmBody": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "stmtSectionPossible": "Possible matches",
+  "stmtSectionNew": "Not loaded",
+  "stmtSectionLoaded": "Already loaded",
+  "stmtMatchedBadge": "Already loaded",
+  "stmtPossiblePrefix": "Possible match with: {label}",
+  "@stmtPossiblePrefix": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "stmtSame": "Same one",
+  "stmtDifferent": "It's another, add",
+  "stmtIgnoreAlways": "Always ignore",
+  "stmtIgnored": "Ignored",
+  "stmtAddSelected": "Add {count} selected",
+  "@stmtAddSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stmtAddedCount": "{count} movements added.",
+  "@stmtAddedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stmtSummary": "{total} movements · {loaded} already loaded · {possible} possible",
+  "@stmtSummary": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "loaded": {
+        "type": "int"
+      },
+      "possible": {
+        "type": "int"
+      }
+    }
+  }
 }

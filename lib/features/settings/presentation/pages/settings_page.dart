@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
@@ -1016,6 +1017,12 @@ class _BackupSection extends ConsumerWidget {
   }
 }
 
+/// Versión real de la app (nombre + número de build) leída del paquete.
+final appVersionProvider = FutureProvider<String>((ref) async {
+  final info = await PackageInfo.fromPlatform();
+  return '${info.version} (${info.buildNumber})';
+});
+
 // ── Sección Acerca de ─────────────────────────────────────────────────────────
 
 class _AboutSection extends ConsumerWidget {
@@ -1046,7 +1053,13 @@ class _AboutSection extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _InfoRow(S.of(context).versionLabel, '1.0.0'),
+                _InfoRow(
+                  S.of(context).versionLabel,
+                  ref.watch(appVersionProvider).maybeWhen(
+                    data: (v) => v,
+                    orElse: () => '…',
+                  ),
+                ),
                 const Divider(height: AppSpacing.x2l),
                 _InfoRow(S.of(context).databaseLabel, 'SQLite local (Drift)'),
                 const Divider(height: AppSpacing.x2l),

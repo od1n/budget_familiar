@@ -138,6 +138,21 @@ class TransactionsDao extends DatabaseAccessor<AppDatabase>
     return rows.isNotEmpty;
   }
 
+  /// Transacciones (no transferencia) dentro de un rango de fechas, para la
+  /// reconciliación de estados de cuenta. Una sola consulta cubre toda la
+  /// ventana del PDF; el cruce fino se hace en memoria.
+  Future<List<TransactionsTableData>> getInDateRange({
+    required String groupId,
+    required DateTime start,
+    required DateTime end,
+  }) {
+    return (select(transactionsTable)
+          ..where((t) => t.groupId.equals(groupId))
+          ..where((t) => t.type.isNotValue('transfer'))
+          ..where((t) => t.date.isBetweenValues(start, end)))
+        .get();
+  }
+
   Future<void> insertTransaction(TransactionsTableCompanion entry) =>
       into(transactionsTable).insert(entry);
 

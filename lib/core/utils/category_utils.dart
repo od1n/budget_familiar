@@ -138,3 +138,57 @@ String categoryDisplayName(BuildContext context, String id, String fallback) {
     _ => fallback,
   };
 }
+
+
+// ── Mapeo de pista del OCR/IA → id de categoría del sistema ───────────────────
+// Usa los ids REALES sembrados (sys_other_exp, sys_salary, sys_investments...).
+// El llamador debe validar que el id exista en las categorías del grupo antes
+// de preseleccionarlo (para no romper el Dropdown).
+String? sysCategoryIdForHint(String? hint, String type) {
+  if (hint == null) return null;
+  final h = hint.toLowerCase().trim();
+  if (type == 'income') {
+    return switch (h) {
+      'salary' || 'salario' || 'sueldo' || 'nomina' || 'nómina' => 'sys_salary',
+      'freelance' || 'honorarios' => 'sys_freelance',
+      'investment' ||
+      'inversion' ||
+      'inversión' ||
+      'dividendos' ||
+      'interes' ||
+      'interés' ||
+      'ahorro' ||
+      'ahorros' =>
+        'sys_investments',
+      _ => 'sys_other_inc',
+    };
+  }
+  return switch (h) {
+    'food' ||
+    'alimentacion' ||
+    'alimentación' ||
+    'comida' ||
+    'supermercado' =>
+      'sys_food',
+    'transport' ||
+    'transporte' ||
+    'gasolina' ||
+    'combustible' =>
+      'sys_transport',
+    'services' ||
+    'servicios' ||
+    'luz' ||
+    'agua' ||
+    'internet' ||
+    'telefono' ||
+    'teléfono' =>
+      'sys_services',
+    'health' || 'salud' || 'farmacia' || 'medico' || 'médico' => 'sys_health',
+    'education' || 'educacion' || 'educación' => 'sys_education',
+    'entertainment' || 'entretenimiento' || 'ocio' => 'sys_entertainment',
+    'clothing' || 'ropa' => 'sys_clothing',
+    'home' || 'hogar' || 'alquiler' => 'sys_home',
+    'debt' || 'deuda' || 'deudas' || 'prestamo' || 'préstamo' => 'sys_debt',
+    _ => 'sys_other_exp',
+  };
+}

@@ -1162,5 +1162,67 @@
   "primaryCurrencyTitle": "Moneda principal",
   "primaryCurrencySubtitle": "La moneda en la que ves y registras por defecto",
   "sumInvestments": "ahorros",
-  "sysCatInvestment": "Ahorros"
+  "sysCatInvestment": "Ahorros",
+  "stmtTooltip": "Conciliar estado de cuenta",
+  "stmtReviewTitle": "Conciliar movimientos",
+  "stmtProcessing": "Leyendo el estado de cuenta…",
+  "stmtNoMovements": "No se encontraron movimientos en el archivo.",
+  "stmtConfirmTitle": "Leer estado de cuenta",
+  "stmtConfirmBody": "Esto usará 1 de tus {limit} lecturas de este mes (llevas {used} usadas). ¿Continuar?",
+  "@stmtConfirmBody": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "stmtSectionPossible": "Posibles coincidencias",
+  "stmtSectionNew": "No cargados",
+  "stmtSectionLoaded": "Ya cargados",
+  "stmtMatchedBadge": "Ya cargado",
+  "stmtPossiblePrefix": "Posible coincidencia con: {label}",
+  "@stmtPossiblePrefix": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "stmtSame": "Es el mismo",
+  "stmtDifferent": "Es otro, agregar",
+  "stmtIgnoreAlways": "Ignorar siempre",
+  "stmtIgnored": "Ignorado",
+  "stmtAddSelected": "Agregar {count} seleccionados",
+  "@stmtAddSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stmtAddedCount": "Se agregaron {count} movimientos.",
+  "@stmtAddedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stmtSummary": "{total} movimientos · {loaded} ya cargados · {possible} posibles",
+  "@stmtSummary": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "loaded": {
+        "type": "int"
+      },
+      "possible": {
+        "type": "int"
+      }
+    }
+  }
 }

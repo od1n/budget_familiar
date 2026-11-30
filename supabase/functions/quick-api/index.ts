@@ -6,6 +6,7 @@ const LIMITS: Record<string, number> = {
   ocr: 150,
   investment_recommendation: 50,
   voice_parse: 150,
+  statement_parse: 30,
 };
 
 // Modelo por defecto. Se puede sobrescribir con el secreto GEMINI_MODEL sin
@@ -126,6 +127,31 @@ Reglas:
 - Si no menciona fecha, usa la fecha de hoy indicada arriba.
 - Si no puedes determinar un campo, usa null. No incluyas texto fuera del JSON.`;
 
+const STATEMENT_PROMPT = `Analiza este estado de cuenta bancario (banco venezolano: Banesco, Mercantil, Banco de Venezuela, Provincial, Bancamiga u otro). El archivo puede ser PDF o imagen.
+Extrae TODOS los movimientos de la cuenta. Responde UNICAMENTE con un JSON valido con este formato exacto:
+{
+  "bank": "nombre del banco si es visible, o null",
+  "movements": [
+    {
+      "date": "YYYY-MM-DD",
+      "description": "concepto o descripcion del movimiento",
+      "amount": "123.45",
+      "type": "expense|income",
+      "currency": "VES|USD",
+      "category_hint": "food|transport|services|health|education|entertainment|clothing|home|debt|salary|freelance|investment|other",
+      "reference": "numero de referencia si existe, o null"
+    }
+  ]
+}
+Reglas IMPORTANTES:
+- "amount" SIEMPRE positivo, sin signo, con punto decimal.
+- "type": "expense" para debitos, cargos, retiros, compras, pagos o transferencias enviadas; "income" para creditos, abonos, depositos o transferencias recibidas. Deducelo por la columna (debito/credito) o por el signo del monto.
+- NO incluyas la fila de SALDO (balance acumulado); solo movimientos reales.
+- "currency": "VES" si los montos estan en bolivares (Bs); "USD" si es una cuenta en dolares. Por defecto "VES".
+- "date": usa el ano del estado de cuenta; formato YYYY-MM-DD.
+- Si un campo no es determinable, usa null (excepto amount y type, que son obligatorios: omite el movimiento si no puedes leer el monto).
+- No incluyas texto fuera del JSON.`;
+
 const INVESTMENT_PROMPT_TEMPLATE = (ctx: InvestmentContext) => `
 Eres un asesor financiero personal especializado en el contexto venezolano.
 Analiza los datos financieros del mes y proporciona recomendaciones prácticas.
@@ -213,7 +239,7 @@ serve(async (req) => {
   }
 
   const feature = body.feature as string;
-  if (!["ocr", "investment_recommendation", "voice_parse"].includes(feature)) {
+  if (!["ocr", "investment_recommendation", "voice_parse", "statement_parse"].includes(feature)) {
     return new Response("Invalid feature", { status: 400 });
   }
 
@@ -307,6 +333,27 @@ serve(async (req) => {
       generationConfig: {
         temperature: 0.1,
         maxOutputTokens: 4096,
+        responseMimeType: "application/json",
+        thinkingConfig: { thinkingBudget: 0 },
+      },
+    };
+  } else if (feature === "statement_parse") {
+    const fileBase64 = body.file_base64 as string;
+    const mimeType = (body.mime_type as string) ?? "application/pdf";
+    if (!fileBase64) {
+      return new Response("Missing file_base64", { status: 400 });
+    }
+    geminiBody = {
+      contents: [{
+        parts: [
+          { text: STATEMENT_PROMPT },
+          { inline_data: { mime_type: mimeType, data: fileBase64 } },
+        ],
+      }],
+      generationConfig: {
+        temperature: 0.1,
+        // Estados de cuenta pueden traer decenas de movimientos: margen amplio.
+        maxOutputTokens: 32768,
         responseMimeType: "application/json",
         thinkingConfig: { thinkingBudget: 0 },
       },
