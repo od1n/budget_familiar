@@ -61,3 +61,5 @@ lib/l10n/app_localizations_*.dart
 
 # Credenciales de build (dart-define)
 env.json
+
+*.bak

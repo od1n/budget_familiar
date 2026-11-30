@@ -229,3 +229,9 @@ CREATE OR REPLACE VIEW public.pending_payment_requests AS
   LEFT JOIN auth.users u ON u.id = pr.user_id
   WHERE pr.status = 'pending'
   ORDER BY pr.created_at ASC;
+
+-- ── 7. Seguridad de la vista (auditoría nov 2026) ─────────────────────────────
+-- La vista corre con privilegios del dueño y lee auth.users; restringir a admin.
+REVOKE ALL ON public.pending_payment_requests FROM PUBLIC;
+REVOKE ALL ON public.pending_payment_requests FROM anon;
+REVOKE ALL ON public.pending_payment_requests FROM authenticated;

@@ -21,6 +21,17 @@ const SUPABASE_SERVICE_ROLE_KEY =
 // Configurado, valida el token real contra la Play Developer API.
 const PACKAGE_NAME = "com.budgetfamiliar.app";
 
+// El plan y el ciclo se DERIVAN del product_id del producto comprado, no del
+// body del cliente: así un usuario no puede comprar "family" y pedir "premium".
+function planFromProduct(pid: string): "family" | "premium" {
+  return pid.toLowerCase().includes("premium") ? "premium" : "family";
+}
+function billingFromProduct(pid: string): "monthly" | "annual" {
+  const l = pid.toLowerCase();
+  return (l.includes("annual") || l.includes("anual") || l.includes("year"))
+    ? "annual" : "monthly";
+}
+
 function b64url(bytes: Uint8Array): string {
   let s = "";
   for (const b of bytes) s += String.fromCharCode(b);
@@ -159,18 +170,37 @@ serve(async (req) => {
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
+    // Plan y ciclo DERIVADOS del product_id (no del body del cliente).
+    const derivedPlan = planFromProduct(product_id);
+    const derivedBilling = billingFromProduct(product_id);
+
+    // Anti-reuso: un mismo purchase_token no puede activar premium en otra cuenta.
+    const { data: tokenOwner } = await supabase
+      .from("profiles")
+      .select("id")
+      .eq("gplay_purchase_token", purchase_token)
+      .neq("id", authUserId)
+      .limit(1);
+    if (tokenOwner && tokenOwner.length > 0) {
+      console.warn("Token ya usado por otra cuenta:", purchase_token);
+      return new Response(
+        JSON.stringify({ error: "token_already_used" }),
+        { status: 403, headers: { "Content-Type": "application/json" } },
+      );
+    }
+
     // Calcular expiración (1 mes o 1 año desde ahora)
     const now = new Date();
     const expiresAt =
-      billing_cycle === "annual"
+      derivedBilling === "annual"
         ? new Date(now.setFullYear(now.getFullYear() + 1))
         : new Date(now.setMonth(now.getMonth() + 1));
 
     const { error } = await supabase
       .from("profiles")
       .update({
-        plan_name: plan_name || "family",
-        premium_plan: billing_cycle || "monthly",
+        plan_name: derivedPlan,
+        premium_plan: derivedBilling,
         premium_expires_at: expiresAt.toISOString(),
         payment_source: source || "google_play",
         gplay_purchase_token: purchase_token,
