@@ -29,6 +29,9 @@ dependencies:
   # === INFO DE LA APP ===
   package_info_plus: ^8.0.0
 
+  # === ALMACENAMIENTO SEGURO (sesion en movil) ===
+  flutter_secure_storage: ^9.2.2  # Keystore/Keychain; Windows (DPAPI aparte) ya no usa ATL
+
   # === SUPABASE ===
   supabase_flutter: ^2.5.0
 

@@ -17,6 +17,7 @@ import 'core/services/ad_service.dart';
 import 'core/services/deeplink_service.dart';
 import 'core/services/iap_service.dart';
 import 'core/services/dpapi_storage.dart';
+import 'core/services/secure_storage_service.dart';
 import 'core/services/local_storage_service.dart';
 import 'core/services/fcm_service.dart';
 import 'core/services/notification_service.dart';
@@ -57,10 +58,14 @@ Future<void> main() async {
     //   descifrable por el mismo usuario de Windows en el mismo equipo.
     //   No requiere ATL ni C++ nativo; usa crypt32.dll vía dart:ffi.
     // - Linux: SharedPrefsStorage (sin alternativa segura sin libsecret).
-    // - Android/iOS/macOS: supabase_flutter usa su storage nativo por defecto
-    //   (Keystore / Keychain). Se pasa null para activarlo.
+    // - Android/iOS: SecureStorageAdapter (Keystore/Keychain). OJO: pasar null
+    //   NO activa almacenamiento nativo; supabase_flutter v2 usa SharedPreferences
+    //   en texto plano por defecto. Por eso se usa el adaptador seguro explícito.
+    // - macOS: null (se deja el valor por defecto).
     final LocalStorage? storage = switch (defaultTargetPlatform) {
       TargetPlatform.windows => DpapiStorage(),
+      TargetPlatform.android ||
+      TargetPlatform.iOS     => SecureStorageAdapter(),
       TargetPlatform.linux   => SharedPrefsStorage(),
       _                      => null,
     };
